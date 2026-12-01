@@ -371,15 +371,22 @@ $("#mapping-form").addEventListener("submit", async (e) => {
     $("#mapping-message").textContent = err.message;
   }
 });
+function setReducedEffects(reduced) {
+  document.body.classList.toggle("reduced", reduced);
+  $("#reduce-effects").checked = reduced;
+  $("#toolbar-effects").setAttribute("aria-pressed", String(reduced));
+  try {
+    localStorage.setItem("ems-reduced", String(reduced));
+  } catch {}
+}
 try {
-  $("#reduce-effects").checked = localStorage.getItem("ems-reduced") === "true";
-  document.body.classList.toggle("reduced", $("#reduce-effects").checked);
+  setReducedEffects(localStorage.getItem("ems-reduced") === "true");
 } catch {}
 $("#reduce-effects").addEventListener("change", (e) => {
-  document.body.classList.toggle("reduced", e.target.checked);
-  try {
-    localStorage.setItem("ems-reduced", e.target.checked);
-  } catch {}
+  setReducedEffects(e.target.checked);
+});
+$("#toolbar-effects").addEventListener("click", () => {
+  setReducedEffects(!$("#reduce-effects").checked);
 });
 fields();
 render(demo);

@@ -34,11 +34,23 @@
         </div>
       </aside>
       <main>
-        <header>
+        <header class="energy-toolbar" aria-label="Energiebediening">
           <div class="breadcrumb">Mijn huis <span>/</span> Energie</div>
-          <div class="header-actions">
-            <span id="mode" class="pill">Voorbeeldweergave</span
-            ><button id="login-button" class="button subtle">Inloggen</button>
+          <div class="header-actions" role="group" aria-label="Dashboardacties">
+            <span id="mode" class="pill" role="status">Voorbeeldweergave</span>
+            <button class="button toolbar-action" id="refresh" type="button">
+              <span aria-hidden="true">↻</span> Vernieuwen
+            </button>
+            <button
+              class="button toolbar-action"
+              id="toolbar-effects"
+              type="button"
+              aria-pressed="false"
+              title="Minder transparantie en effecten"
+            >
+              <span aria-hidden="true">◐</span> Minder effecten
+            </button>
+            <button id="login-button" class="button subtle">Inloggen</button>
           </div>
         </header>
         <div id="notice" role="status" class="notice" hidden></div>
@@ -51,9 +63,6 @@
                 Een helder beeld van alles wat er thuis stroomt.
               </p>
             </div>
-            <button class="button glass" id="refresh">
-              ↻ &nbsp; Vernieuwen
-            </button>
           </div>
           <div id="demo-note" class="demo-note">
             Je bekijkt voorbeelddata. Koppel Home Assistant via Instellingen
