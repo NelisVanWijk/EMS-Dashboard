@@ -1,0 +1,13 @@
+{
+  "name": "ems-dashboard",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env ems/server.mjs",
+    "test": "node --test ems/test/*.test.mjs",
+    "check": "node --check ems/server.mjs && node --check ems/public/app.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

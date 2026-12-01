@@ -1,0 +1,14 @@
+services:
+  ems:
+    build: ./ems
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      DATA_DIR: /data
+    ports:
+      - "8099:8099"
+    volumes:
+      - ems-data:/data
+volumes:
+  ems-data:

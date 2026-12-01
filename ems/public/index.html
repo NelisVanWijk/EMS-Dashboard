@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101c1b" />
+    <title>Stroom · EMS Dashboard</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <div class="ambient" aria-hidden="true"></div>
+    <div class="shell">
+      <aside class="sidebar glass">
+        <a href="#overview" class="brand"
+          ><span class="brand-mark">ϟ</span> stroom<span class="brand-dot"
+            >.</span
+          ></a
+        ><span class="eyebrow workspace-label">JOUW ENERGIE, IN BALANS</span>
+        <nav aria-label="Hoofdnavigatie">
+          <button data-view="overview" class="nav active">
+            <span>◈</span> Overzicht</button
+          ><button data-view="history" class="nav">
+            <span>◷</span> Energieverloop</button
+          ><button data-view="settings" class="nav">
+            <span>⚙</span> Instellingen
+          </button>
+        </nav>
+        <div class="sidebar-bottom">
+          <span class="tiny-orb"></span>
+          <div>
+            Home Assistant<small id="side-status">Nog niet verbonden</small>
+          </div>
+        </div>
+      </aside>
+      <main>
+        <header>
+          <div class="breadcrumb">Mijn huis <span>/</span> Energie</div>
+          <div class="header-actions">
+            <span id="mode" class="pill">Voorbeeldweergave</span
+            ><button id="login-button" class="button subtle">Inloggen</button>
+          </div>
+        </header>
+        <div id="notice" role="status" class="notice" hidden></div>
+        <section id="overview" class="view">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow" id="date"></p>
+              <h1>Energie in beweging<span>.</span></h1>
+              <p class="muted">
+                Een helder beeld van alles wat er thuis stroomt.
+              </p>
+            </div>
+            <button class="button glass" id="refresh">
+              ↻ &nbsp; Vernieuwen
+            </button>
+          </div>
+          <div id="demo-note" class="demo-note">
+            Je bekijkt voorbeelddata. Koppel Home Assistant via Instellingen
+            voor jouw actuele energie.
+          </div>
+          <div class="metrics">
+            <article class="metric panel">
+              <span class="metric-label"
+                ><i class="sun">☀</i> Zonne-energie</span
+              >
+              <div class="metric-number" id="solar-value">—</div>
+              <small id="solar-caption">Actuele opwek</small>
+              <div class="spark solar-spark" aria-hidden="true"></div>
+            </article>
+            <article class="metric panel">
+              <span class="metric-label"
+                ><i class="mint">⌂</i> Verbruik thuis</span
+              >
+              <div class="metric-number" id="home-value">—</div>
+              <small>Actueel vermogen</small>
+              <div class="spark home-spark" aria-hidden="true"></div>
+            </article>
+            <article class="metric panel">
+              <span class="metric-label"
+                ><i class="violet">⇄</i> Elektriciteitsnet</span
+              >
+              <div class="metric-number" id="grid-value">—</div>
+              <small id="grid-caption">Afname / teruglevering</small>
+              <div class="spark grid-spark" aria-hidden="true"></div>
+            </article>
+            <article class="metric panel">
+              <span class="metric-label"
+                ><i class="blue">▤</i> Thuisbatterij</span
+              >
+              <div class="metric-number" id="soc-value">—</div>
+              <small id="battery-caption">Laadniveau</small>
+              <div class="battery-track"><span id="battery-fill"></span></div>
+            </article>
+          </div>
+          <div class="middle-grid">
+            <article class="panel flow-panel">
+              <div class="section-title">
+                <div>
+                  <h2>Alles is verbonden</h2>
+                  <p class="muted">Je energiestromen op dit moment</p>
+                </div>
+                <span class="live-label" id="flow-status">DEMO</span>
+              </div>
+              <div class="flow">
+                <svg
+                  class="flow-lines"
+                  viewBox="0 0 640 330"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path class="solar-line" d="M320 58V165" />
+                  <path class="grid-line" d="M90 165H550" />
+                  <path class="battery-line" d="M320 165V288" />
+                </svg>
+                <div class="flow-node solar-node">
+                  <span class="node-icon sun">☀</span>
+                  <div>Zonnepanelen<strong id="flow-solar">—</strong></div>
+                </div>
+                <div class="flow-node grid-node">
+                  <span class="node-icon violet">⇄</span>
+                  <div>Net<strong id="flow-grid">—</strong></div>
+                </div>
+                <div class="house-node">
+                  <span>⌂</span><strong>Mijn huis</strong
+                  ><small id="flow-home">—</small>
+                </div>
+                <div class="flow-node home-node">
+                  <span class="node-icon mint">ϟ</span>
+                  <div>Verbruik<strong id="flow-load">—</strong></div>
+                </div>
+                <div class="flow-node battery-node">
+                  <span class="node-icon blue">▤</span>
+                  <div>Batterij<strong id="flow-battery">—</strong></div>
+                </div>
+              </div>
+              <div class="flow-footer">
+                <span id="balance-label">Voorbeeld van een zonnige middag</span
+                ><span id="updated">Voorbeelddata</span>
+              </div>
+            </article>
+            <article class="panel today">
+              <span class="eyebrow">VANDAAG</span>
+              <h2>De dag in energie</h2>
+              <p class="muted">Van eerste zonnestraal tot nu.</p>
+              <div class="daily-row">
+                <span><i class="sun">☀</i> Opgewekt</span
+                ><strong id="solarToday-value">—</strong>
+              </div>
+              <div class="daily-row">
+                <span><i class="violet">↓</i> Van het net</span
+                ><strong id="importToday-value">—</strong>
+              </div>
+              <div class="daily-row">
+                <span><i class="mint">↑</i> Teruggeleverd</span
+                ><strong id="exportToday-value">—</strong>
+              </div>
+              <div class="price-box">
+                <span>Actueel energietarief</span
+                ><strong id="price-value">—</strong
+                ><small>Volgens jouw gekoppelde tariefsensor</small>
+              </div>
+            </article>
+          </div>
+          <div class="vehicle-row">
+            <article class="panel metric">
+              <span class="metric-label"
+                ><i class="blue">?</i> Nissan Leaf ? Zaptec</span
+              >
+              <div class="metric-number" id="ev-value">?</div>
+              <small>Actueel laadvermogen</small>
+            </article>
+            <article class="panel metric">
+              <span class="metric-label"
+                ><i class="mint">?</i> Nissan Leaf ? batterij</span
+              >
+              <div class="metric-number" id="evSoc-value">?</div>
+              <small>Laadniveau van de auto</small>
+            </article>
+          </div>
+          <article class="panel chart-panel">
+            <div class="section-title">
+              <div>
+                <h2>Het ritme van je huis</h2>
+                <p class="muted">Vermogen over de afgelopen 24 uur</p>
+              </div>
+              <label class="select-label"
+                >Sensor<select id="chart-role">
+                  <option value="solar">Zonne-energie</option>
+                  <option value="home">Verbruik thuis</option>
+                  <option value="grid">Elektriciteitsnet</option>
+                  <option value="battery">Batterij</option>
+                </select></label
+              >
+            </div>
+            <div class="chart-wrap">
+              <svg
+                id="chart"
+                viewBox="0 0 1000 180"
+                role="img"
+                aria-label="Vermogensgrafiek"
+              ></svg>
+              <p id="chart-empty" class="muted" hidden>
+                Geen geschiedenis beschikbaar voor deze sensor.
+              </p>
+            </div>
+            <div class="chart-axis">
+              <span>24 uur geleden</span><span>18 uur</span><span>12 uur</span
+              ><span>6 uur</span><span>Nu</span>
+            </div>
+            <p id="chart-unit" class="chart-unit">
+              Vermogen in kW · voorbeelddata
+            </p>
+          </article>
+        </section>
+        <section id="history" class="view" hidden>
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">INZICHT</p>
+              <h1>Energieverloop<span>.</span></h1>
+              <p class="muted">
+                Bekijk de laatste 24 uur uit de Home Assistant Recorder.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section id="settings" class="view" hidden>
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">MAAK HET PERSOONLIJK</p>
+              <h1>Jouw energiekoppeling<span>.</span></h1>
+              <p class="muted">
+                Verbind de juiste sensoren met jouw dashboard.
+              </p>
+            </div>
+          </div>
+          <article class="panel info-card">
+            <h2>1. Verbind Home Assistant</h2>
+            <p>
+              Zelfstandig: vul <code>HA_URL</code>, <code>HA_TOKEN</code> en een
+              eigen <code>DASHBOARD_PASSWORD</code> (minimaal 12 tekens) in het
+              lokale <code>.env</code>-bestand in en herstart de server.
+            </p>
+            <p>
+              Als add-on: stel <code>dashboard_password</code> in bij de
+              add-onconfiguratie. Laat het adres en token leeg om de
+              automatische Supervisor-koppeling te gebruiken.
+            </p>
+            <p class="muted">
+              Je Home Assistant-token blijft op de server. Deze interface kan
+              alleen energiedata lezen.
+            </p>
+            <button class="button" id="connect">
+              Verbinding testen & sensoren laden
+            </button>
+          </article>
+          <form id="mapping-form" class="panel info-card">
+            <h2>2. Kies jouw energiesensoren</h2>
+            <p class="muted">
+              Vermogen: W of kW. Dagtotalen: Wh of kWh (gebruik dagelijkse
+              meters). Batterijniveau: %. Tarief: EUR/kWh.
+            </p>
+            <div id="sensor-fields" class="sensor-fields"></div>
+            <label class="check"
+              ><input type="checkbox" name="gridInvert" /> Teken van netvermogen
+              omkeren (positief = afname)</label
+            ><label class="check"
+              ><input type="checkbox" name="batteryInvert" /> Teken van
+              batterijvermogen omkeren (positief = ontladen)</label
+            ><button class="button primary" type="submit">
+              Sensorkoppeling opslaan
+            </button>
+            <p id="mapping-message" role="status"></p>
+          </form>
+          <article class="panel info-card">
+            <h2>Weergave</h2>
+            <label class="check"
+              ><input id="reduce-effects" type="checkbox" /> Minder
+              transparantie en effecten</label
+            >
+          </article>
+        </section>
+        <footer>
+          stroom. <span>Jouw energie. Jouw overzicht.</span
+          ><span>EMS Dashboard · 0.1.0</span>
+        </footer>
+      </main>
+    </div>
+    <dialog id="login-dialog">
+      <form id="login-form">
+        <button type="button" class="close" aria-label="Sluiten">×</button
+        ><span class="eyebrow">WELKOM THUIS</span>
+        <h2>Jouw energie is privé.</h2>
+        <p>Log in met het dashboardwachtwoord uit je configuratie.</p>
+        <label
+          >Wachtwoord<input
+            name="password"
+            type="password"
+            required
+            autocomplete="current-password"
+            minlength="12"
+        /></label>
+        <p id="login-error" role="alert"></p>
+        <button class="button primary" type="submit">Inloggen</button>
+      </form>
+    </dialog>
+  </body>
+</html>

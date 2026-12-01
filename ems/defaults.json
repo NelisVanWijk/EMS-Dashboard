@@ -1,0 +1,15 @@
+{
+  "solar": "sensor.ems_pv_vermogen",
+  "home": "sensor.ems_huisverbruik_stabiel",
+  "grid": "sensor.p1_meter_vermogen",
+  "battery": "sensor.marstek_totaal_ac_vermogen_beschikbaar",
+  "soc": "sensor.marstek_gemiddelde_soc",
+  "solarToday": "",
+  "importToday": "sensor.zonneplan_verbruik_vandaag",
+  "exportToday": "sensor.zonneplan_teruggeleverd_vandaag",
+  "price": "sensor.zonneplan_current_quarter_hourly_electricity_tariff",
+  "ev": "sensor.nk_chr_01_laadvermogen",
+  "evSoc": "sensor.leaf_batterijniveau",
+  "gridInvert": false,
+  "batteryInvert": false
+}
