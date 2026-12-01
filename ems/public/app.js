@@ -165,14 +165,14 @@ function chart(points, unit = "kW", isDemo = false) {
         x2: 1000,
         y1: y(value),
         y2: y(value),
-        stroke: "#ffffff0c",
+        stroke: "#53658022",
         "stroke-dasharray": "4 6",
       }),
     );
     const label = svg("text", {
       x: 0,
       y: y(value) - 5,
-      fill: "#a3b6ad",
+      fill: "#596272",
       "font-size": 11,
     });
     label.textContent = number(value, 1);
@@ -192,7 +192,7 @@ function chart(points, unit = "kW", isDemo = false) {
     svg("path", {
       d,
       fill: "none",
-      stroke: "#b6edcf",
+      stroke: "#2478cf",
       "stroke-width": 2.5,
       "stroke-linejoin": "round",
       "vector-effect": "non-scaling-stroke",

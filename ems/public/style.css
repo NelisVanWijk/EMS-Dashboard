@@ -1255,3 +1255,348 @@ dialog .primary {
     outline-color: Highlight;
   }
 }
+/* Clear glass appearance: neutral surfaces over a softly coloured backdrop. */
+:root {
+  color-scheme: light;
+  --bg: #edf0f7;
+  --surface: #f7f8fc;
+  --text: #20232c;
+  --muted: #596272;
+  --mint: #0067d8;
+  --border: rgb(52 64 92 / 11%);
+  --radius: 26px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+body {
+  isolation: isolate;
+}
+.ambient {
+  background:
+    radial-gradient(ellipse at 9% 12%, rgb(181 208 253 / 85%), transparent 48%),
+    radial-gradient(
+      ellipse at 91% 24%,
+      rgb(225 194 242 / 58%),
+      transparent 43%
+    ),
+    radial-gradient(
+      ellipse at 62% 92%,
+      rgb(178 214 250 / 65%),
+      transparent 48%
+    ),
+    linear-gradient(140deg, #f3f5fa, #e8ebf3 60%, #eef1f7);
+}
+.glass,
+.energy-toolbar {
+  border: 1px solid rgb(255 255 255 / 90%);
+  background: #eef1f9;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -1px 0 rgb(255 255 255 / 45%),
+    0 12px 40px rgb(52 65 100 / 10%),
+    0 1px 3px rgb(52 65 100 / 8%);
+}
+.glass::before,
+.energy-toolbar::before {
+  background: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 52%),
+    transparent 38%,
+    rgb(255 255 255 / 10%) 75%,
+    rgb(255 255 255 / 40%)
+  );
+}
+@supports (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .glass,
+  .energy-toolbar {
+    background: rgb(255 255 255 / 30%);
+  }
+  .glass::before,
+  .energy-toolbar::before {
+    backdrop-filter: blur(20px) saturate(1.35);
+    -webkit-backdrop-filter: blur(20px) saturate(1.35);
+  }
+}
+.energy-toolbar {
+  --toolbar-fallback: #f2f4fa;
+  --toolbar-tint: rgb(255 255 255 / 30%);
+  --toolbar-highlight: rgb(255 255 255 / 90%);
+  --toolbar-radius: 26px;
+}
+.energy-toolbar .breadcrumb {
+  color: #414b5b;
+}
+.brand {
+  font-weight: 650;
+  color: #222630;
+}
+.brand-mark {
+  background: linear-gradient(145deg, #fff, #eef2fa);
+  color: #20232c;
+  border: 1px solid #fff;
+  box-shadow: 0 3px 8px #58688418;
+}
+.brand-dot,
+h1 span {
+  color: #4a77b7;
+}
+h1 {
+  font-weight: 600;
+}
+.nav {
+  color: #485364;
+}
+.nav:hover {
+  background: rgb(255 255 255 / 36%);
+  color: #20232c;
+}
+.nav.active {
+  color: #095abb;
+  background: rgb(255 255 255 / 62%);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 3px 12px #47587510;
+}
+.sidebar-bottom {
+  border-color: var(--border);
+}
+.tiny-orb {
+  background: #8490a2;
+}
+.panel {
+  background: rgb(255 255 255 / 63%);
+  border: 1px solid rgb(255 255 255 / 90%);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 8px 26px rgb(53 67 100 / 4%);
+}
+.metric-label,
+.daily-row span,
+.price-box > span {
+  color: #4b5565;
+}
+.metric-number {
+  font-weight: 550;
+  letter-spacing: -1.2px;
+}
+.sun {
+  color: #a76a00;
+}
+.mint {
+  color: #087c65;
+}
+.violet {
+  color: #7651c2;
+}
+.blue {
+  color: #146fc4;
+}
+.spark {
+  display: none;
+}
+.button,
+.energy-toolbar .button {
+  color: #293444;
+  background: rgb(255 255 255 / 38%);
+  border: 1px solid rgb(255 255 255 / 85%);
+  box-shadow:
+    inset 0 1px 0 #ffffffc9,
+    0 2px 6px #4e608008;
+  border-radius: 999px;
+}
+.button:hover,
+.energy-toolbar .button:hover {
+  background: rgb(255 255 255 / 78%);
+}
+.button.primary,
+.energy-toolbar .button[aria-pressed="true"] {
+  background: #0969da;
+  border-color: transparent;
+  color: white;
+  box-shadow: 0 3px 10px #0969da26;
+}
+.button.primary:hover {
+  background: #005bbf;
+}
+.energy-toolbar .button:focus-visible {
+  outline-color: #0067d8;
+}
+.pill,
+.live-label {
+  background: rgb(255 255 255 / 48%);
+  border-color: rgb(74 103 146 / 15%);
+  color: #235d8f;
+}
+.demo-note {
+  background: #ffffff75;
+  color: #405877;
+  border-color: #ffffffb3;
+}
+.notice {
+  color: #805100;
+  background: #fff6dd;
+  border-color: #e4c990;
+}
+.flow-node {
+  background: #f3f5fb;
+  border: 1px solid #ffffffdf;
+  border-radius: 18px;
+  padding: 10px 12px;
+  box-shadow: 0 3px 14px #4e608009;
+}
+.node-icon {
+  background: #ffffff8f;
+  border-color: #fff;
+}
+.house-node {
+  background: radial-gradient(
+    circle at 30% 20%,
+    #ffffffeb,
+    #ffffff60 65%,
+    #dde6f594
+  );
+  border: 1px solid #fff;
+  box-shadow:
+    inset 0 2px 2px #fff,
+    inset 0 -2px 3px #ffffffb3,
+    0 12px 32px #667ca22b,
+    0 0 0 10px #ffffff30,
+    0 0 0 11px #ffffff5e;
+}
+.house-node > span {
+  color: #4773ad;
+}
+.house-node small {
+  color: #526882;
+}
+.solar-line {
+  stroke: #bd8c2f;
+}
+.grid-line {
+  stroke: #8d77b6;
+}
+.battery-line {
+  stroke: #5b92c8;
+}
+.flow-lines path {
+  opacity: 0.7;
+}
+.battery-track {
+  background: #536e9621;
+}
+.battery-track span {
+  background: #5a91cf;
+}
+.price-box {
+  background: #eaf0fa99;
+  border-color: #ffffffc9;
+}
+.price-box strong {
+  color: #244b7f;
+}
+select,
+dialog input {
+  background: #ffffffb8;
+  color: #293444;
+  border: 1px solid #aeb9ca80;
+}
+code {
+  color: #245a9a;
+}
+dialog {
+  background: #f3f5fc;
+  color: var(--text);
+  border-color: #fff;
+  box-shadow: 0 30px 100px #344c7755;
+}
+dialog::backdrop {
+  background: rgb(30 42 65 / 30%);
+}
+#login-error {
+  color: #b12d32;
+}
+.reduced .glass,
+.reduced .energy-toolbar,
+.reduced .panel,
+.reduced .house-node {
+  background: #f5f6fa;
+  box-shadow: none;
+  border-color: #cad1dc;
+}
+.reduced .glass::before,
+.reduced .energy-toolbar::before {
+  display: none;
+}
+@media (max-width: 760px) {
+  .sidebar {
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 8px 35px #485d8a30;
+  }
+  .flow-node {
+    padding: 7px;
+  }
+  .glass::before,
+  .energy-toolbar::before {
+    backdrop-filter: blur(12px) saturate(1.25);
+    -webkit-backdrop-filter: blur(12px) saturate(1.25);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass,
+  .panel,
+  .energy-toolbar,
+  .house-node {
+    background: #f5f6fa;
+    border-color: #8c98ab;
+    box-shadow: none;
+  }
+  .glass::before,
+  .energy-toolbar::before {
+    display: none;
+  }
+  .muted,
+  small {
+    color: #485364;
+  }
+  .nav.active {
+    background: #e0e9fa;
+    color: #004eaa;
+  }
+}
+@media (forced-colors: active) {
+  .glass,
+  .panel,
+  .energy-toolbar,
+  .house-node,
+  .flow-node,
+  .price-box,
+  dialog {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+  .energy-toolbar .breadcrumb,
+  .metric-label,
+  .daily-row span,
+  .price-box > span,
+  .price-box strong {
+    color: CanvasText;
+  }
+  .button,
+  .energy-toolbar .button {
+    background: ButtonFace;
+    color: ButtonText;
+    border-color: ButtonText;
+  }
+  .button.primary,
+  .nav.active,
+  .energy-toolbar .button[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+  }
+  .energy-toolbar .button:focus-visible {
+    outline-color: Highlight;
+  }
+}
