@@ -5,7 +5,7 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env ems/server.mjs",
     "test": "node --test ems/test/*.test.mjs",
-    "check": "node --check ems/server.mjs && node --check ems/public/app.js"
+    "check": "node --check ems/server.mjs && node --check ems/realtime.mjs && node --check ems/energy.mjs && node --check ems/public/app.js && node --check ems/public/catalog.js"
   },
   "engines": {
     "node": ">=22"

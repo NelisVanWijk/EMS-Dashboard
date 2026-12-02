@@ -4,10 +4,10 @@ Een zelfstandig, Nederlandstalig energiedashboard voor Home Assistant. Desktop e
 
 ## Mogelijkheden
 
-- Actuele PV, huisverbruik, netafname/teruglevering en batterijvermogen; ververst elke 15 seconden.
+- Actuele PV, huisverbruik, netafname/teruglevering en batterijvermogen; live via Home Assistant WebSocket en Server-Sent Events naar de browser.
 - Marstek-batterijniveau, Nissan Leaf/Zaptec-laadvermogen en Leaf-batterijniveau.
 - Dagelijkse netafname en teruglevering, optionele gemeten PV-dagteller en dynamisch energietarief.
-- 24 uur Recorder-historie, keuze uit PV, huis, net en batterij; ververst elke vijf minuten.
+- 24 uur Recorder-historie voor PV, huis, net, batterij en Leaf; nieuwe meetpunten worden live toegevoegd.
 - Instelbare sensorkoppeling en tekenconventies, persistent opgeslagen.
 - Eigen wachtwoordlogin en server-side Home Assistant-token. Alleen leesacties naar Home Assistant.
 - Expliciete voorbeeldmodus zonder configuratie. Onbeschikbare sensoren verschijnen als `—`, niet als nul.
@@ -52,11 +52,23 @@ Vul eerst `.env` in. Docker gebruikt poort 8099 en een persistent volume voor de
 
 De standaardkoppelingen in `ems/defaults.json` zijn gebaseerd op het bestaande Marstek-dashboard van de eigenaar en worden volledig overschreven wanneer je Instellingen opslaat. Gebruik in een andere installatie je eigen sensoren. Vermogen wordt van W naar kW omgerekend. Net: positief = afname; batterij: positief = ontladen. Je kunt beide tekenconventies omkeren.
 
-Gebruik **dagelijkse** Wh/kWh-tellers voor de dagtotalen, geen cumulatieve meterstanden of voorspellingen. De PV-dagteller is bewust leeg zolang geen gemeten dagteller is gekozen. De prijs moet in EUR/kWh of €/kWh worden aangeleverd. Recorder moet historie voor de geselecteerde vermogenssensor bewaren. De historie gebruikt de huidige eenheid van die sensor; wijzig de sensoreenheid niet binnen het weergegeven tijdvenster.
+Gebruik **dagelijkse** Wh/kWh-tellers voor de dagtotalen, geen voorspellingen. De PV-dagteller is gekoppeld aan de gemeten Fronius-dagopbrengst. Laat dagelijkse netafname en teruglevering leeg om deze uit de cumulatieve P1-tellers te berekenen sinds middernacht in Europe/Amsterdam, inclusief zomer-/wintertijd. Ontbrekende beginstanden geven geen verzonnen dagtotaal. De prijs moet in EUR/kWh of €/kWh worden aangeleverd. Recorder moet historie voor de geselecteerde sensoren bewaren. De historie gebruikt de huidige eenheid van die sensor; wijzig de sensoreenheid niet binnen het weergegeven tijdvenster.
 
 ## Vormgeving en toegankelijkheid
 
 Liquid Glass Tier 2: begrensde CSS backdrop blur met aparte optische laag, subtiele highlight, tint en scherpe tekst. Zonder blur is er een ondoorzichtige fallback. Reduced motion, reduced transparency, high contrast, forced colors en een handmatige optie voor minder effecten worden ondersteund. Mobiel gebruikt een vaste navigatiebalk onderin; desktop een zijbalk. Dit is een eigen Apple-inspired implementatie, geen kopie van Apple's private renderer of upstream componentcode.
+
+## Liveverbinding en schermen
+
+De server onderhoudt een gedeeld `state_changed`-abonnement op Home Assistant. De browser ontvangt updates via `/api/events` (SSE), zonder periodiek alle staten op te vragen. Updates worden maximaal 120 ms gebundeld. Ping/pong bewaakt de verbinding; na uitval wordt opnieuw verbonden met een oplopende wachttijd. Alleen zolang de liveverbinding ontbreekt is er een herstelcontrole elke 30 seconden. Een proxy moet SSE doorlaten zonder buffering. De bestaande wachtwoordsessie beschermt de stream.
+
+- **Overzicht:** energiestromen, gemeten dagtotalen, kosten en livegrafiek.
+- **Inzicht:** stroomkosten, terugleververgoeding en gas voor vandaag/de kalendermaand. Geschat EMS-voordeel wordt apart gelabeld. Geen vaste kosten of abonnementen.
+- **Apparaten:** drie Marstek-accu’s met verbinding, vermogen, opslag en SoC; Leaf/Zaptec met aansluiting, laaddoel en deadline.
+- **Planning:** daadwerkelijke EMS-besluiten en apart gemarkeerde EMHASS-kwartierprognoses, maximaal 34 uur voor zover gepubliceerd. Schema’s ouder dan 35 minuten krijgen een waarschuwing. Ontbrekende kwartieren worden niet opgevuld.
+- **Instellingen:** alle koppelingen gegroepeerd, statuscontrole, donker/licht/systeem en minder effecten.
+
+De vormgeving volgt de navigatieprincipes uit [haider-nawaz/liquid-glass-skill](https://github.com/haider-nawaz/liquid-glass-skill) en de materialen van de eigen Youtarr Feed-webapp: glas voor bediening, solide gegevenspanelen, bewegende navigatieselectie en begrensde lichtreflectie. Native SwiftUI-rendering is niet beschikbaar in de browser.
 
 ## Verificatie
 
@@ -66,6 +78,6 @@ npm test
 docker build -t ems-dashboard ./ems
 ```
 
-De tests controleren eenheden, ontbrekende waarden, login, loginbegrenzing, CSRF, sessies, persistente sensorkoppeling, geschiedenis en afscherming van het HA-token. Een voorbeeldworkflow staat in `docs/check-workflow.yml`. Kopieer deze naar `.github/workflows/check.yml` om GitHub Actions in te schakelen; publiceren daarvan vereist GitHub-toegang met workflowrechten. Installatie in Supervisor en visuele tests op echte desktop-/mobiele browsers moeten afzonderlijk worden uitgevoerd.
+De tests controleren eenheden, ontbrekende waarden, login, loginbegrenzing, CSRF, sessies, persistente sensorkoppeling, geschiedenis, daggrenzen, kostenberekeningen, prognoses, WebSocket-updates en afscherming van het HA-token. Een voorbeeldworkflow staat in `docs/check-workflow.yml`. Kopieer deze naar `.github/workflows/check.yml` om GitHub Actions in te schakelen; publiceren daarvan vereist GitHub-toegang met workflowrechten. Een eerdere versie van de vijf schermen is gecontroleerd bij 320, 390, 768 en 1440 pixels. De laatste herinrichting is functioneel getest, maar wacht nog op een nieuwe visuele browsercontrole. Echte Home Assistant-data en pushupdates zijn lokaal getest. Installatie in Supervisor, de Docker-build en tests op fysieke mobiele apparaten staan nog open.
 
 Technische referenties: [Home Assistant appconfiguratie](https://contributors.home-assistant.io/apps/reference/configuration/), [Supervisor Core API](https://contributors.home-assistant.io/apps/guides/communication/), [REST API](https://contributors.home-assistant.io/core/internals/rest-api/).

@@ -64,7 +64,7 @@ test("live data, login, CSRF, mapping, historie en geheimhouding", async (t) => 
       attributes: { unit_of_measurement: "W" },
     },
   ];
-  const server = createApp({
+  const server = createApp({realtime:false,
     env: {
       HA_URL: "http://ha.test:8123",
       HA_TOKEN: "secret-ha-token",
@@ -157,14 +157,14 @@ test("live data, login, CSRF, mapping, historie en geheimhouding", async (t) => 
 test("weigert live credentials zonder voldoende sterk dashboardwachtwoord", () => {
   assert.throws(
     () =>
-      createApp({ env: { HA_TOKEN: "token", DASHBOARD_PASSWORD: "short" } }),
+      createApp({realtime:false, env: { HA_TOKEN: "token", DASHBOARD_PASSWORD: "short" } }),
     /minimaal 12/,
   );
 });
 
 test("verkeerde logins worden begrensd", async (t) => {
   const dataDir = await mkdtemp(path.join(os.tmpdir(), "ems-rate-"));
-  const server = createApp({
+  const server = createApp({realtime:false,
     env: { DASHBOARD_PASSWORD: "correct-test-password" },
     dataDir,
   });

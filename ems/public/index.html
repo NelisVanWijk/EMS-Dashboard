@@ -1,9 +1,9 @@
-<!doctype html>
-<html lang="nl">
+<!DOCTYPE html>
+<html lang="nl" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#edf0f7" />
+    <meta name="theme-color" content="#242329" />
     <title>Stroom · EMS Dashboard</title>
     <link rel="stylesheet" href="./style.css" />
     <script type="module" src="./app.js"></script>
@@ -13,17 +13,91 @@
     <div class="shell">
       <aside class="sidebar glass">
         <a href="#overview" class="brand"
-          ><span class="brand-mark">ϟ</span> stroom<span class="brand-dot"
-            >.</span
-          ></a
-        ><span class="eyebrow workspace-label">JOUW ENERGIE, IN BALANS</span>
+          ><span class="brand-mark"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m13 2-8 12h6l-1 8 9-13h-7Z" /></svg
+          ></span>
+          stroom<span class="brand-dot">.</span></a
+        ><span class="eyebrow workspace-label">ENERGIEBEHEER</span>
         <nav aria-label="Hoofdnavigatie">
+          <span class="nav-lens" aria-hidden="true"></span>
           <button data-view="overview" class="nav active">
-            <span>◈</span> Overzicht</button
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"
+              />
+            </svg>
+            Overzicht</button
           ><button data-view="history" class="nav">
-            <span>◷</span> Energieverloop</button
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 4v16h16M8 15l4-5 4 2 4-7" />
+            </svg>
+            Inzicht</button
+          ><button data-view="devices" class="nav">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="7" width="17" height="10" rx="3" />
+              <path d="M22 10v4M8 10v4M12 10v4" /></svg
+            >Apparaten</button
+          ><button data-view="planning" class="nav">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="5" width="18" height="16" rx="3" />
+              <path d="M7 3v4M17 3v4M3 11h18M8 15h3" /></svg
+            >Planning</button
           ><button data-view="settings" class="nav">
-            <span>⚙</span> Instellingen
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 7h16M4 17h16" />
+              <circle cx="9" cy="7" r="3" />
+              <circle cx="15" cy="17" r="3" />
+            </svg>
+            Instellingen
           </button>
         </nav>
         <div class="sidebar-bottom">
@@ -39,16 +113,42 @@
           <div class="header-actions" role="group" aria-label="Dashboardacties">
             <span id="mode" class="pill" role="status">Voorbeeldweergave</span>
             <button class="button toolbar-action" id="refresh" type="button">
-              <span aria-hidden="true">↻</span> Vernieuwen
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1"
+                />
+              </svg>
+              Vernieuwen
             </button>
             <button
+              hidden
               class="button toolbar-action"
               id="toolbar-effects"
               type="button"
               aria-pressed="false"
               title="Minder transparantie en effecten"
             >
-              <span aria-hidden="true">◐</span> Minder effecten
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="8" />
+                <path d="M12 4v16" />
+              </svg>
+              Minder effecten
             </button>
             <button id="login-button" class="button subtle">Inloggen</button>
           </div>
@@ -58,20 +158,37 @@
           <div class="page-heading">
             <div>
               <p class="eyebrow" id="date"></p>
-              <h1>Energie in beweging<span>.</span></h1>
-              <p class="muted">
-                Een helder beeld van alles wat er thuis stroomt.
-              </p>
+              <h1>Energieoverzicht</h1>
+              <p class="muted">Opwek, verbruik en opslag in balans.</p>
             </div>
           </div>
           <div id="demo-note" class="demo-note">
-            Je bekijkt voorbeelddata. Koppel Home Assistant via Instellingen
-            voor jouw actuele energie.
+            Voorbeeldweergave. Log in om je eigen live energiedata te bekijken.
           </div>
+          <div
+            id="ems-status"
+            class="status-strip"
+            aria-label="EMS status"
+          ></div>
           <div class="metrics">
             <article class="metric panel">
               <span class="metric-label"
-                ><i class="sun">☀</i> Zonne-energie</span
+                ><i class="sun"
+                  ><svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="4" />
+                    <path
+                      d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"
+                    /></svg
+                ></i>
+                Zonne-energie</span
               >
               <div class="metric-number" id="solar-value">—</div>
               <small id="solar-caption">Actuele opwek</small>
@@ -79,7 +196,19 @@
             </article>
             <article class="metric panel">
               <span class="metric-label"
-                ><i class="mint">⌂</i> Verbruik thuis</span
+                ><i class="mint"
+                  ><svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m3 10 9-7 9 7v11h-7v-7h-4v7H3Z" /></svg
+                ></i>
+                Verbruik thuis</span
               >
               <div class="metric-number" id="home-value">—</div>
               <small>Actueel vermogen</small>
@@ -87,7 +216,19 @@
             </article>
             <article class="metric panel">
               <span class="metric-label"
-                ><i class="violet">⇄</i> Elektriciteitsnet</span
+                ><i class="violet"
+                  ><svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 8h17l-4-4M21 16H4l4 4" /></svg
+                ></i>
+                Elektriciteitsnet</span
               >
               <div class="metric-number" id="grid-value">—</div>
               <small id="grid-caption">Afname / teruglevering</small>
@@ -95,18 +236,54 @@
             </article>
             <article class="metric panel">
               <span class="metric-label"
-                ><i class="blue">▤</i> Thuisbatterij</span
+                ><i class="blue"
+                  ><svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="3" y="7" width="17" height="10" rx="3" />
+                    <path d="M23 10v4M7 10v4m4-4v4m4-4v4" /></svg
+                ></i>
+                Thuisbatterij</span
               >
               <div class="metric-number" id="soc-value">—</div>
               <small id="battery-caption">Laadniveau</small>
               <div class="battery-track"><span id="battery-fill"></span></div>
             </article>
           </div>
+          <article class="operations panel">
+            <div class="operations-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m13 2-8 12h6l-1 8 9-13h-7Z" />
+              </svg>
+            </div>
+            <div class="operations-copy">
+              <span class="eyebrow">REGELING OP DIT MOMENT</span>
+              <p data-value="realtimeDecision">Geen besluit beschikbaar</p>
+            </div>
+            <div class="operations-reserve">
+              <span>Opgeslagen energie</span
+              ><strong data-value="stored">—</strong>
+            </div>
+          </article>
           <div class="middle-grid">
             <article class="panel flow-panel">
               <div class="section-title">
                 <div>
-                  <h2>Alles is verbonden</h2>
+                  <h2>Live energiestroom</h2>
                   <p class="muted">Je energiestromen op dit moment</p>
                 </div>
                 <span class="live-label" id="flow-status">DEMO</span>
@@ -119,27 +296,86 @@
                   aria-hidden="true"
                 >
                   <path class="solar-line" d="M320 58V165" />
-                  <path class="grid-line" d="M90 165H550" />
+                  <path class="grid-line" d="M90 165H320" />
+                  <path class="home-line" d="M320 165H550" />
                   <path class="battery-line" d="M320 165V288" />
                 </svg>
                 <div class="flow-node solar-node">
-                  <span class="node-icon sun">☀</span>
+                  <span class="node-icon sun"
+                    ><svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="4" />
+                      <path
+                        d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"
+                      /></svg
+                  ></span>
                   <div>Zonnepanelen<strong id="flow-solar">—</strong></div>
                 </div>
                 <div class="flow-node grid-node">
-                  <span class="node-icon violet">⇄</span>
+                  <span class="node-icon violet"
+                    ><svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M3 8h17l-4-4M21 16H4l4 4" /></svg
+                  ></span>
                   <div>Net<strong id="flow-grid">—</strong></div>
                 </div>
                 <div class="house-node">
-                  <span>⌂</span><strong>Mijn huis</strong
-                  ><small id="flow-home">—</small>
+                  <span
+                    ><svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m3 10 9-7 9 7v11h-7v-7h-4v7H3Z" /></svg></span
+                  ><strong>Mijn huis</strong><small id="flow-home">—</small>
                 </div>
                 <div class="flow-node home-node">
-                  <span class="node-icon mint">ϟ</span>
+                  <span class="node-icon mint"
+                    ><svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m13 2-8 12h6l-1 8 9-13h-7Z" /></svg
+                  ></span>
                   <div>Verbruik<strong id="flow-load">—</strong></div>
                 </div>
                 <div class="flow-node battery-node">
-                  <span class="node-icon blue">▤</span>
+                  <span class="node-icon blue"
+                    ><svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect x="3" y="7" width="17" height="10" rx="3" />
+                      <path d="M23 10v4M7 10v4m4-4v4m4-4v4" /></svg
+                  ></span>
                   <div>Batterij<strong id="flow-battery">—</strong></div>
                 </div>
               </div>
@@ -150,8 +386,8 @@
             </article>
             <article class="panel today">
               <span class="eyebrow">VANDAAG</span>
-              <h2>De dag in energie</h2>
-              <p class="muted">Van eerste zonnestraal tot nu.</p>
+              <h2>Dagbalans</h2>
+              <p class="muted">Gemeten sinds middernacht</p>
               <div class="daily-row">
                 <span><i class="sun">☀</i> Opgewekt</span
                 ><strong id="solarToday-value">—</strong>
@@ -171,26 +407,144 @@
               </div>
             </article>
           </div>
-          <div class="vehicle-row">
+          <div class="finance-summary">
             <article class="panel metric">
-              <span class="metric-label"
-                ><i class="blue">?</i> Nissan Leaf ? Zaptec</span
-              >
-              <div class="metric-number" id="ev-value">?</div>
-              <small>Actueel laadvermogen</small>
+              <span class="metric-label">Stroomkosten vandaag</span>
+              <div class="metric-number" data-finance="netDay">—</div>
+              <small>Afname min terugleververgoeding</small>
             </article>
             <article class="panel metric">
-              <span class="metric-label"
-                ><i class="mint">?</i> Nissan Leaf ? batterij</span
-              >
-              <div class="metric-number" id="evSoc-value">?</div>
-              <small>Laadniveau van de auto</small>
+              <span class="metric-label">Gaskosten vandaag</span>
+              <div class="metric-number" data-value="gasCostDay">—</div>
+              <small>Variabele verbruikskosten</small>
             </article>
+            <article class="panel metric">
+              <span class="metric-label">Totaal deze maand</span>
+              <div class="metric-number" data-finance="totalMonth">—</div>
+              <small>Stroom + gas, zonder vaste kosten</small>
+            </article>
+          </div>
+          <div class="supporting-grid">
+            <article class="panel fleet-overview">
+              <div class="section-title">
+                <div>
+                  <h2>Opslag in huis</h2>
+                  <p class="muted">De drie Marstek-batterijen</p>
+                </div>
+                <span class="eyebrow">LAADNIVEAU</span>
+              </div>
+              <div class="fleet-rows">
+                <div class="fleet-row">
+                  <span class="fleet-icon"
+                    ><svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect x="3" y="7" width="17" height="10" rx="3" />
+                      <path d="M23 10v4M7 10v4m4-4v4m4-4v4" /></svg
+                  ></span>
+                  <div>
+                    <strong>Eetkamer</strong
+                    ><small data-value="batteryDiningStored">—</small>
+                  </div>
+                  <meter
+                    min="0"
+                    max="100"
+                    value="0"
+                    data-soc="batteryDiningSoc"
+                    aria-label="Laadniveau Eetkamer"
+                  ></meter
+                  ><strong data-value="batteryDiningSoc">—</strong>
+                </div>
+                <div class="fleet-row">
+                  <span class="fleet-icon"
+                    ><svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect x="3" y="7" width="17" height="10" rx="3" />
+                      <path d="M23 10v4M7 10v4m4-4v4m4-4v4" /></svg
+                  ></span>
+                  <div>
+                    <strong>Boven</strong
+                    ><small data-value="batteryUpstairsStored">—</small>
+                  </div>
+                  <meter
+                    min="0"
+                    max="100"
+                    value="0"
+                    data-soc="batteryUpstairsSoc"
+                    aria-label="Laadniveau Boven"
+                  ></meter
+                  ><strong data-value="batteryUpstairsSoc">—</strong>
+                </div>
+                <div class="fleet-row">
+                  <span class="fleet-icon"
+                    ><svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect x="3" y="7" width="17" height="10" rx="3" />
+                      <path d="M23 10v4M7 10v4m4-4v4m4-4v4" /></svg
+                  ></span>
+                  <div>
+                    <strong>Woonkamer</strong
+                    ><small data-value="batteryLivingStored">—</small>
+                  </div>
+                  <meter
+                    min="0"
+                    max="100"
+                    value="0"
+                    data-soc="batteryLivingSoc"
+                    aria-label="Laadniveau Woonkamer"
+                  ></meter
+                  ><strong data-value="batteryLivingSoc">—</strong>
+                </div>
+              </div>
+            </article>
+            <div class="vehicle-row panel">
+              <div class="section-title">
+                <div>
+                  <h2>Nissan Leaf</h2>
+                  <p class="muted">Zaptec laadstation</p>
+                </div>
+              </div>
+              <article class="panel metric">
+                <span class="metric-label">Laadvermogen</span>
+                <div class="metric-number" id="ev-value">?</div>
+                <small>Actueel laadvermogen</small>
+              </article>
+              <article class="panel metric">
+                <span class="metric-label">Batterij</span>
+                <div class="metric-number" id="evSoc-value">?</div>
+                <small>Laadniveau van de auto</small>
+              </article>
+              <div class="ev-next">
+                <span>Laaddoel</span><strong data-value="evTarget">—</strong
+                ><span>Uiterlijk gereed</span
+                ><strong data-value="evDeadline">—</strong>
+              </div>
+            </div>
           </div>
           <article class="panel chart-panel">
             <div class="section-title">
               <div>
-                <h2>Het ritme van je huis</h2>
+                <h2>Vermogensverloop</h2>
                 <p class="muted">Vermogen over de afgelopen 24 uur</p>
               </div>
               <label class="select-label"
@@ -199,6 +553,7 @@
                   <option value="home">Verbruik thuis</option>
                   <option value="grid">Elektriciteitsnet</option>
                   <option value="battery">Batterij</option>
+                  <option value="ev">Leaf laden</option>
                 </select></label
               >
             </div>
@@ -208,7 +563,7 @@
                 viewBox="0 0 1000 180"
                 role="img"
                 aria-label="Vermogensgrafiek"
-              ></svg>
+              />
               <p id="chart-empty" class="muted" hidden>
                 Geen geschiedenis beschikbaar voor deze sensor.
               </p>
@@ -226,18 +581,254 @@
           <div class="page-heading">
             <div>
               <p class="eyebrow">INZICHT</p>
-              <h1>Energieverloop<span>.</span></h1>
+              <h1>Verbruik &amp; kosten</h1>
               <p class="muted">
-                Bekijk de laatste 24 uur uit de Home Assistant Recorder.
+                Je gemeten verbruik, tarieven en variabele energiekosten.
               </p>
             </div>
           </div>
+          <article class="panel detail-panel">
+            <div class="section-title">
+              <div>
+                <h2>Jouw energierekening</h2>
+                <p class="muted">Vandaag en de huidige kalendermaand</p>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="finance-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Kosten</th>
+                    <th scope="col">Vandaag</th>
+                    <th scope="col">Deze maand</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Netafname</th>
+                    <td data-value="costImportDay">—</td>
+                    <td data-value="costImportMonth">—</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Terugleververgoeding (aftrek)</th>
+                    <td data-value="costExportDay">—</td>
+                    <td data-value="costExportMonth">—</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Netto stroomkosten</th>
+                    <td data-finance="netDay">—</td>
+                    <td data-finance="netMonth">—</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Gas</th>
+                    <td data-value="gasCostDay">—</td>
+                    <td data-value="gasCostMonth">—</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Totaal variabele kosten</th>
+                    <td data-finance="totalDay">—</td>
+                    <td data-finance="totalMonth">—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="fine-print">
+              Inclusief belastingen volgens jouw Home Assistant-tellers.
+              Exclusief vastrecht, abonnement en afzonderlijke terugleverkosten.
+              Terugleververgoeding wordt afgetrokken; ontbrekende bedragen
+              blijven leeg.
+            </p>
+            <div class="detail-grid">
+              <div>
+                <span>Gas vandaag</span><strong data-value="gasDay"></strong>
+              </div>
+              <div>
+                <span>Gas deze maand</span
+                ><strong data-value="gasMonth"></strong>
+              </div>
+              <div>
+                <span>Gastarief</span><strong data-value="gasPrice"></strong>
+              </div>
+              <div>
+                <span>Stroomtarief</span><strong data-value="price"></strong>
+              </div>
+            </div>
+            <details>
+              <summary>Geschat voordeel van het EMS</summary>
+              <p class="fine-print">
+                Schatting uit jouw EMS-sensoren; dit is geen gerealiseerde
+                besparing op de energienota.
+              </p>
+              <div class="detail-grid">
+                <div>
+                  <span>Vandaag</span><strong data-value="benefitDay"></strong>
+                </div>
+                <div>
+                  <span>Deze maand</span
+                  ><strong data-value="benefitMonth"></strong>
+                </div>
+              </div>
+            </details>
+          </article>
+        </section>
+        <section id="devices" class="view" hidden>
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">THUIS EN ONDERWEG</p>
+              <h1>Opslag &amp; laden</h1>
+              <p class="muted">
+                Alle drie je Marsteks en de Nissan Leaf op een rij.
+              </p>
+            </div>
+          </div>
+          <div class="detail-grid panel detail-panel">
+            <div>
+              <span>Totaal opgeslagen</span
+              ><strong data-value="stored"></strong>
+            </div>
+            <div>
+              <span>Geladen vandaag</span
+              ><strong data-value="chargedDay"></strong>
+            </div>
+            <div>
+              <span>Ontladen vandaag</span
+              ><strong data-value="dischargedDay"></strong>
+            </div>
+            <div>
+              <span>Minimum SoC</span><strong data-value="minimumSoc"></strong>
+            </div>
+          </div>
+          <div id="battery-cards" class="device-grid"></div>
+          <article class="panel detail-panel">
+            <h2>Nissan Leaf · Zaptec</h2>
+            <div class="detail-grid">
+              <div>
+                <span>Batterij</span><strong data-value="evSoc"></strong>
+              </div>
+              <div>
+                <span>Laadvermogen</span><strong data-value="ev"></strong>
+              </div>
+              <div>
+                <span>Aansluiting</span><strong id="ev-connection"></strong>
+              </div>
+              <div>
+                <span>Laadstatus</span><strong data-value="evMode"></strong>
+              </div>
+              <div>
+                <span>Actueel doel</span><strong id="ev-target"></strong>
+              </div>
+              <div>
+                <span>Doel morgen</span
+                ><strong data-value="evTomorrow"></strong>
+              </div>
+              <div>
+                <span>Deadline</span><strong data-value="evDeadline"></strong>
+              </div>
+              <div>
+                <span>Inpluggen nodig</span
+                ><strong data-value="evReminder"></strong>
+              </div>
+            </div>
+          </article>
+        </section>
+        <section id="planning" class="view" hidden>
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">VOORUITKIJKEN</p>
+              <h1>Energieplanning</h1>
+              <p class="muted">
+                De besluiten van je EMS en de aparte EMHASS-prognose.
+              </p>
+            </div>
+          </div>
+          <article class="panel detail-panel">
+            <h2>Wat doet het EMS?</h2>
+            <p class="decision" data-value="realtimeDecision"></p>
+            <p class="muted" data-value="plannerDecision"></p>
+            <div class="detail-grid">
+              <div>
+                <span>Energiebeheer</span
+                ><strong data-value="emsActive"></strong>
+              </div>
+              <div>
+                <span>Netladen</span><strong data-value="gridCharging"></strong>
+              </div>
+              <div>
+                <span>Netdoel</span><strong data-value="netTarget"></strong>
+              </div>
+              <div>
+                <span>Netimport noodstop</span
+                ><strong data-value="emergencyStop"></strong>
+              </div>
+              <div>
+                <span>Rooster vandaag</span
+                ><strong data-value="scheduleToday"></strong>
+              </div>
+              <div>
+                <span>Rooster morgen</span
+                ><strong data-value="scheduleTomorrow"></strong>
+              </div>
+              <div>
+                <span>Verwachte opwek morgen</span
+                ><strong data-value="solarTomorrow"></strong>
+              </div>
+              <div>
+                <span>EMHASS optimalisatie</span
+                ><strong data-value="optimization"></strong>
+              </div>
+            </div>
+          </article>
+          <article class="panel detail-panel">
+            <h2>EMHASS · komende 34 uur</h2>
+            <p class="muted">
+              Prognose uit de gepubliceerde kwartierschema's, geen gemeten
+              vermogen. De bestaande EMS-regeling bepaalt de werkelijke
+              aansturing.
+            </p>
+            <p id="forecast-status" class="fine-print"></p>
+            <div class="forecast-chart">
+              <svg
+                id="forecast-chart"
+                viewBox="0 0 1000 180"
+                role="img"
+                aria-label="Verwacht stroomtarief per kwartier"
+              />
+            </div>
+            <div id="forecast-axis" class="chart-axis"></div>
+            <p class="fine-print">
+              Stroomprijs in EUR/kWh · batterij: positief = ontladen, negatief =
+              laden
+            </p>
+            <div class="table-scroll">
+              <table class="forecast-table">
+                <thead>
+                  <tr>
+                    <th>Kwartier</th>
+                    <th>Prijs / kWh</th>
+                    <th>Marstek</th>
+                    <th>Leaf</th>
+                    <th>PV</th>
+                    <th>Net</th>
+                  </tr>
+                </thead>
+                <tbody id="forecast-rows"></tbody>
+              </table>
+            </div>
+            <button
+              id="forecast-expand"
+              class="button"
+              type="button"
+              aria-expanded="false"
+            >
+              Toon alle kwartieren
+            </button>
+          </article>
         </section>
         <section id="settings" class="view" hidden>
           <div class="page-heading">
             <div>
               <p class="eyebrow">MAAK HET PERSOONLIJK</p>
-              <h1>Jouw energiekoppeling<span>.</span></h1>
+              <h1>Instellingen</h1>
               <p class="muted">
                 Verbind de juiste sensoren met jouw dashboard.
               </p>
@@ -260,16 +851,21 @@
               alleen energiedata lezen.
             </p>
             <button class="button" id="connect">
-              Verbinding testen & sensoren laden
+              Verbinding testen &amp; sensoren laden
             </button>
           </article>
           <form id="mapping-form" class="panel info-card">
-            <h2>2. Kies jouw energiesensoren</h2>
+            <h2>Sensorkoppelingen</h2>
+            <p id="sensor-health" role="status"></p>
+            <p class="fine-print">
+              Laat dagelijkse netafname en teruglevering leeg om deze uit de
+              cumulatieve P1-meters sinds middernacht te berekenen.
+            </p>
             <p class="muted">
               Vermogen: W of kW. Dagtotalen: Wh of kWh (gebruik dagelijkse
               meters). Batterijniveau: %. Tarief: EUR/kWh.
             </p>
-            <div id="sensor-fields" class="sensor-fields"></div>
+            <div id="sensor-fields" class="sensor-groups"></div>
             <label class="check"
               ><input type="checkbox" name="gridInvert" /> Teken van netvermogen
               omkeren (positief = afname)</label
@@ -283,6 +879,13 @@
           </form>
           <article class="panel info-card">
             <h2>Weergave</h2>
+            <label class="theme-setting"
+              >Kleurenschema<select id="theme-select">
+                <option value="dark">Donker · rookglas</option>
+                <option value="light">Licht · helder glas</option>
+                <option value="system">Systeeminstelling</option>
+              </select></label
+            >
             <label class="check"
               ><input id="reduce-effects" type="checkbox" /> Minder
               transparantie en effecten</label
@@ -291,7 +894,7 @@
         </section>
         <footer>
           stroom. <span>Jouw energie. Jouw overzicht.</span
-          ><span>EMS Dashboard · 0.1.0</span>
+          ><span>EMS Dashboard · 0.2.0</span>
         </footer>
       </main>
     </div>

@@ -6,38 +6,15 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-export const roles = [
-  "solar",
-  "home",
-  "grid",
-  "battery",
-  "soc",
-  "solarToday",
-  "importToday",
-  "exportToday",
-  "price",
-  "ev",
-  "evSoc",
-];
-export function reading(state, role) {
-  if (!state || state.state === "" || !Number.isFinite(Number(state.state)))
-    return null;
-  const value = Number(state.state),
-    unit = state.attributes?.unit_of_measurement;
-  if (["solar", "home", "grid", "battery", "ev"].includes(role))
-    return unit === "kW" ? value : unit === "W" ? value / 1000 : null;
-  if (["solarToday", "importToday", "exportToday"].includes(role))
-    return unit === "kWh" ? value : unit === "Wh" ? value / 1000 : null;
-  if (["soc", "evSoc"].includes(role))
-    return unit === "%" && value >= 0 && value <= 100 ? value : null;
-  if (role === "price")
-    return ["€/kWh", "EUR/kWh"].includes(unit) ? value : null;
-  if (role === "costToday") return ["€", "EUR"].includes(unit) ? value : null;
-  return null;
-}
+import { HomeAssistantStream } from "./realtime.mjs";
+import { catalog, readValue } from "./public/catalog.js";
+import { midnight, counterDelta, financials, forecast } from "./energy.mjs";
+export const roles = Object.keys(catalog);
+export const reading = readValue;
 export function createApp({
   env = process.env,
   fetcher = fetch,
+  realtime = true,
   dataDir = env.DATA_DIR || path.resolve("data"),
 } = {}) {
   const options = existsSync("/data/options.json")
@@ -59,12 +36,14 @@ export function createApp({
     readFileSync(path.join(root, "defaults.json"), "utf8"),
   );
   try {
-    mapping = JSON.parse(
-      readFileSync(path.join(dataDir, "mapping.json"), "utf8"),
-    );
+    mapping = {
+      ...mapping,
+      ...JSON.parse(readFileSync(path.join(dataDir, "mapping.json"), "utf8")),
+    };
   } catch (e) {
     if (e.code !== "ENOENT") throw e;
   }
+  let dayCache = { key: null, until: 0, values: {} };
   const equal = (a, b) =>
     timingSafeEqual(
       createHash("sha256").update(a).digest(),
@@ -96,7 +75,145 @@ export function createApp({
     }
     return JSON.parse(raw || "{}");
   }
-  return http.createServer(async (req, res) => {
+  let stream = null,
+    pushTimer = null,
+    pushing = false,
+    pushAgain = false;
+  const viewers = new Map();
+  const broadcast = (name, data) => {
+    for (const response of viewers.keys())
+      response.write(
+        "event: " + name + "\ndata: " + JSON.stringify(data) + "\n\n",
+      );
+  };
+  async function dashboard() {
+    const states = stream?.ready
+        ? [...stream.states.values()]
+        : await upstream("/states"),
+      byId = new Map(states.map((s) => [s.entity_id, s]));
+    const values = Object.fromEntries(
+      roles.map((role) => [role, reading(byId.get(mapping[role]), role)]),
+    );
+    if (values.grid !== null && mapping.gridInvert) values.grid *= -1;
+    if (values.battery !== null && mapping.batteryInvert) values.battery *= -1;
+    const start = midnight(new Date(), env.HA_TIMEZONE || "Europe/Amsterdam");
+    const dayKey = start + mapping.gridImportTotal + mapping.gridExportTotal;
+    const dailyIssues = [];
+    if (dayCache.key !== dayKey || dayCache.until < Date.now()) {
+      const daily = {};
+      await Promise.all(
+        ["gridImportTotal", "gridExportTotal"].map(async (role) => {
+          if (!mapping[role]) return;
+          try {
+            const rows = await upstream(
+              "/history/period/" +
+                start +
+                "?filter_entity_id=" +
+                encodeURIComponent(mapping[role]) +
+                "&minimal_response&no_attributes",
+            );
+            daily[role] = counterDelta(
+              rows[0] || [],
+              byId.get(mapping[role]),
+              role,
+              start,
+            );
+          } catch {
+            daily[role] = null;
+          }
+        }),
+      );
+      dayCache = {
+        key: dayKey,
+        until: Date.now() + 60000,
+        values: daily,
+        counts: Object.fromEntries(
+          ["gridImportTotal", "gridExportTotal"].map((role) => [
+            role,
+            reading(byId.get(mapping[role]), role),
+          ]),
+        ),
+      };
+    }
+    for (const [role, total] of [
+      ["importToday", "gridImportTotal"],
+      ["exportToday", "gridExportTotal"],
+    ]) {
+      if (!mapping[role]) {
+        const current = reading(byId.get(mapping[total]), total),
+          anchor = dayCache.counts?.[total],
+          daily = dayCache.values[total];
+        values[role] =
+          daily == null || current == null || anchor == null
+            ? null
+            : daily + (current >= anchor ? current - anchor : current);
+      }
+      if (values[role] === null) dailyIssues.push(role);
+    }
+    const health = Object.fromEntries(
+      roles
+        .filter((role) => mapping[role])
+        .map((role) => [
+          role,
+          {
+            entity: mapping[role],
+            available: values[role] !== null,
+            lastUpdated: byId.get(mapping[role])?.last_updated || null,
+          },
+        ]),
+    );
+    return {
+      values,
+      finance: financials(values),
+      planning: forecast(byId, mapping),
+      health,
+      dailyIssues,
+      updatedAt: new Date().toISOString(),
+      mode: "live",
+      transport: stream?.ready ? "websocket" : "reconnecting",
+    };
+  }
+  async function push() {
+    if (pushing) {
+      pushAgain = true;
+      return;
+    }
+    if (!viewers.size) return;
+    pushing = true;
+    try {
+      broadcast("dashboard", await dashboard());
+    } catch {
+      broadcast("connection", { connected: false });
+    } finally {
+      pushing = false;
+      if (pushAgain) {
+        pushAgain = false;
+        schedulePush();
+      }
+    }
+  }
+  function schedulePush() {
+    if (pushTimer) return;
+    pushTimer = setTimeout(() => {
+      pushTimer = null;
+      void push();
+    }, 120);
+    pushTimer.unref?.();
+  }
+  if (realtime && base && token) {
+    const wsUrl = haUrl
+      ? haUrl.replace(/^http/, "ws") + "/api/websocket"
+      : "ws://supervisor/core/websocket";
+    stream = new HomeAssistantStream({
+      url: wsUrl,
+      token,
+      onStatus: (connected) => broadcast("connection", { connected }),
+      onChange: (id) => {
+        if (id === null || Object.values(mapping).includes(id)) schedulePush();
+      },
+    });
+  }
+  const server = http.createServer(async (req, res) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "no-referrer");
     res.setHeader(
@@ -158,8 +275,49 @@ export function createApp({
         }
         if (!authenticated)
           return json(401, { error: "Log in om Home Assistant te bekijken." });
+        if (url.pathname === "/api/events" && req.method === "GET") {
+          res.writeHead(200, {
+            "Content-Type": "text/event-stream",
+            "Cache-Control": "no-cache, no-transform",
+            Connection: "keep-alive",
+            "X-Accel-Buffering": "no",
+          });
+          res.write("retry: 3000\n\n");
+          viewers.set(res, sid);
+          res.write(
+            "event: connection\ndata: " +
+              JSON.stringify({ connected: !!stream?.ready }) +
+              "\n\n",
+          );
+          void dashboard()
+            .then((data) => {
+              if (!res.destroyed)
+                res.write(
+                  "event: dashboard\ndata: " + JSON.stringify(data) + "\n\n",
+                );
+            })
+            .catch(() => {
+              if (!res.destroyed)
+                res.write('event: connection\ndata: {"connected":false}\n\n');
+            });
+          const heartbeat = setInterval(() => {
+            if (!sessions.has(sid) || sessions.get(sid) < Date.now()) {
+              res.end();
+              return;
+            }
+            res.write(": heartbeat\n\n");
+          }, 25000);
+          heartbeat.unref?.();
+          req.on("close", () => {
+            clearInterval(heartbeat);
+            viewers.delete(res);
+          });
+          return;
+        }
         if (url.pathname === "/api/logout" && req.method === "POST") {
           sessions.delete(sid);
+          for (const [response, session] of viewers)
+            if (session === sid) response.end();
           res.setHeader(
             "Set-Cookie",
             "ems_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0",
@@ -171,7 +329,11 @@ export function createApp({
           return json(
             200,
             states
-              .filter((s) => s.entity_id.startsWith("sensor."))
+              .filter((s) =>
+                /^(sensor|binary_sensor|input_boolean|input_number|input_datetime|input_text)\./.test(
+                  s.entity_id,
+                ),
+              )
               .map((s) => ({
                 id: s.entity_id,
                 name: s.attributes.friendly_name || s.entity_id,
@@ -186,7 +348,10 @@ export function createApp({
             const id = b[role] || "";
             if (
               typeof id !== "string" ||
-              (id && !/^sensor\.[a-z0-9_]+$/.test(id))
+              (id &&
+                !/^(sensor|binary_sensor|input_boolean|input_number|input_datetime|input_text)\.[a-z0-9_]+$/.test(
+                  id,
+                ))
             )
               return json(400, { error: "Ongeldige sensor." });
             next[role] = id;
@@ -204,27 +369,17 @@ export function createApp({
             path.join(dataDir, "mapping.json"),
           );
           mapping = next;
+          dayCache.until = 0;
+          schedulePush();
           return json(200, { ok: true });
         }
         if (url.pathname === "/api/dashboard" && req.method === "GET") {
-          const states = await upstream("/states"),
-            byId = new Map(states.map((s) => [s.entity_id, s]));
-          const values = Object.fromEntries(
-            roles.map((role) => [role, reading(byId.get(mapping[role]), role)]),
-          );
-          if (values.grid !== null && mapping.gridInvert) values.grid *= -1;
-          if (values.battery !== null && mapping.batteryInvert)
-            values.battery *= -1;
-          return json(200, {
-            values,
-            updatedAt: new Date().toISOString(),
-            mode: "live",
-          });
+          return json(200, await dashboard());
         }
         if (url.pathname === "/api/history" && req.method === "GET") {
           const role = url.searchParams.get("role") || "solar";
           if (
-            !["solar", "home", "grid", "battery"].includes(role) ||
+            !["solar", "home", "grid", "battery", "ev"].includes(role) ||
             !mapping[role]
           )
             return json(200, []);
@@ -261,6 +416,7 @@ export function createApp({
         "/index.html": "index.html",
         "/app.js": "app.js",
         "/style.css": "style.css",
+        "/catalog.js": "catalog.js",
       };
       if (req.method !== "GET" || !files[url.pathname])
         return json(404, { error: "Niet gevonden." });
@@ -285,6 +441,13 @@ export function createApp({
       });
     }
   });
+  server.on("listening", () => stream?.start());
+  server.on("close", () => {
+    stream?.stop();
+    clearTimeout(pushTimer);
+    for (const res of viewers.keys()) res.end();
+  });
+  return server;
 }
 if (
   process.argv[1] &&
