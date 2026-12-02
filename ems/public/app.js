@@ -500,6 +500,190 @@ function renderDetails(result) {
     : "Actuele opwek · voorbeeld";
   renderForecast(result.planning, live);
 }
+function renderSchedule(graph, rows) {
+  graph.replaceChildren();
+  const label = (x, y, text, attrs = {}) => {
+    const node = svg("text", {
+      x,
+      y,
+      fill: "var(--muted)",
+      "font-size": 12,
+      ...attrs,
+    });
+    node.textContent = text;
+    graph.append(node);
+  };
+  if (!rows.length) {
+    label(30, 80, "Geen kwartierplanning beschikbaar.");
+    return;
+  }
+  const start = Date.parse(rows[0].time),
+    end = Date.parse(rows.at(-1).time) + 900000;
+  const x = (t) => 150 + ((t - start) / (end - start)) * 770;
+  const prices = rows.map((r) => r.forecastPrice).filter((v) => v != null);
+  const low = Math.min(0, ...prices),
+    high = Math.max(0.01, ...prices);
+  const y = (v) => 154 - ((v - low) / (high - low)) * 116;
+  label(14, 24, "Stroomprijs", { fill: "var(--sun)" });
+  label(920, 24, "EUR/kWh", { "text-anchor": "end" });
+  for (let i = 0; i <= 3; i++) {
+    const value = low + ((high - low) * i) / 3;
+    graph.append(
+      svg("path", {
+        d: `M150 ${y(value)}H920`,
+        stroke: "var(--divider)",
+        fill: "none",
+      }),
+    );
+    label(934, y(value) + 4, number(value, 3));
+  }
+  const lanes = [
+    [
+      "Leaf laden",
+      196,
+      "var(--blue)",
+      (r) => (r.forecastEv == null ? null : r.forecastEv > 0.3),
+    ],
+    [
+      "Marstek laden",
+      232,
+      "var(--charge)",
+      (r) => (r.forecastBattery == null ? null : r.forecastBattery < -0.08),
+    ],
+    [
+      "Marstek ontladen",
+      268,
+      "var(--mint)",
+      (r) => (r.forecastBattery == null ? null : r.forecastBattery > 0.08),
+    ],
+  ];
+  for (const [name, top, color] of lanes) {
+    label(14, top + 16, name, { fill: color });
+    graph.append(
+      svg("rect", {
+        x: 150,
+        y: top,
+        width: 770,
+        height: 23,
+        rx: 5,
+        fill: "var(--divider)",
+      }),
+    );
+  }
+  for (const r of rows) {
+    const t = Date.parse(r.time),
+      left = x(t),
+      right = x(t + 900000);
+    if (r.forecastPrice != null)
+      graph.append(
+        svg("path", {
+          d: `M${left} ${y(r.forecastPrice)}H${right}`,
+          stroke: "var(--sun)",
+          "stroke-width": 2.5,
+          fill: "none",
+        }),
+      );
+    for (const [, top, color, active] of lanes) {
+      const state = active(r);
+      if (state === true)
+        graph.append(
+          svg("rect", {
+            x: left,
+            y: top,
+            width: Math.max(1, right - left - 0.8),
+            height: 23,
+            rx: 2,
+            fill: color,
+          }),
+        );
+      if (state === null)
+        label((left + right) / 2, top + 16, "\u00b7", {
+          "text-anchor": "middle",
+        });
+    }
+    const details =
+      new Date(t).toLocaleString("nl-NL", {
+        timeZone: "Europe/Amsterdam",
+        day: "2-digit",
+        month: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+      }) +
+      " \u2013 " +
+      new Date(t + 900000).toLocaleTimeString("nl-NL", {
+        timeZone: "Europe/Amsterdam",
+        hour: "2-digit",
+        minute: "2-digit",
+      }) +
+      " | Prijs: " +
+      formatted("forecastPrice", r.forecastPrice) +
+      " | Marstek: " +
+      (r.forecastBattery == null
+        ? "onbekend"
+        : (r.forecastBattery < -0.08
+            ? "laden "
+            : r.forecastBattery > 0.08
+              ? "ontladen "
+              : "stand-by ") +
+          number(Math.abs(r.forecastBattery)) +
+          " kW") +
+      " | Leaf: " +
+      formatted("forecastEv", r.forecastEv);
+    const hit = svg("rect", {
+      x: left,
+      y: 35,
+      width: Math.max(1, right - left),
+      height: 258,
+      fill: "transparent",
+      tabindex: 0,
+      role: "button",
+      "aria-label": details,
+      class: "schedule-hit",
+    });
+    const title = svg("title", {});
+    title.textContent = details;
+    hit.append(title);
+    const select = () => {
+      graph.parentElement.nextElementSibling.textContent = details;
+    };
+    hit.addEventListener("click", select);
+    hit.addEventListener("focus", select);
+    hit.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        select();
+      }
+    });
+    graph.append(hit);
+  }
+  for (let i = 0; i <= 4; i++) {
+    const t = start + ((end - start) * i) / 4;
+    label(
+      x(t),
+      320,
+      new Date(t).toLocaleString("nl-NL", {
+        timeZone: "Europe/Amsterdam",
+        day: "2-digit",
+        month: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+      { "text-anchor": i === 0 ? "start" : i === 4 ? "end" : "middle" },
+    );
+  }
+  const now = Date.now();
+  if (now >= start && now <= end) {
+    graph.append(
+      svg("path", {
+        d: `M${x(now)} 30V295`,
+        stroke: "var(--text)",
+        "stroke-dasharray": "3 4",
+        "pointer-events": "none",
+      }),
+    );
+    label(x(now) + 4, 182, "Nu");
+  }
+}
 function renderForecast(planning, live) {
   const rows = planning?.rows || [],
     body = $("#forecast-rows");
@@ -554,57 +738,11 @@ function renderForecast(planning, live) {
     ? "Toon minder kwartieren"
     : `Toon alle ${rows.length} kwartieren`;
   button.setAttribute("aria-expanded", String(forecastExpanded));
-  const graph = $("#forecast-chart");
-  graph.replaceChildren();
+  renderSchedule($("#forecast-chart"), rows);
+  renderSchedule($("#overview-schedule"), rows);
+  $("#overview-schedule-status").textContent =
+    $("#forecast-status").textContent;
   $("#forecast-axis").replaceChildren();
-  const valid = rows.filter((r) => r.forecastPrice != null);
-  if (!valid.length) return;
-  const start = Date.parse(rows[0].time),
-    end = Date.parse(rows.at(-1).time) + 900000;
-  const low = Math.min(0, ...valid.map((r) => r.forecastPrice)),
-    high = Math.max(0.01, ...valid.map((r) => r.forecastPrice));
-  let d = "",
-    pen = false;
-  for (const r of rows) {
-    if (r.forecastPrice == null) {
-      pen = false;
-      continue;
-    }
-    const x = ((Date.parse(r.time) - start) / (end - start)) * 1000,
-      y = 160 - ((r.forecastPrice - low) / (high - low)) * 140;
-    d += (pen ? "H" : "M") + x.toFixed(2) + (pen ? "V" : ",") + y.toFixed(2);
-    pen = true;
-  }
-  graph.append(
-    svg("path", {
-      d,
-      fill: "none",
-      stroke: "var(--sun)",
-      "stroke-width": 2,
-      "vector-effect": "non-scaling-stroke",
-    }),
-  );
-  for (const value of [low, high]) {
-    const text = svg("text", {
-      x: 0,
-      y: value === low ? 178 : 12,
-      fill: "var(--quiet)",
-      "font-size": 12,
-    });
-    text.textContent = "€ " + number(value, 3);
-    graph.append(text);
-  }
-  for (const timestamp of [start, (start + end) / 2, end]) {
-    const label = document.createElement("span");
-    label.textContent = new Date(timestamp).toLocaleString("nl-NL", {
-      timeZone: "Europe/Amsterdam",
-      day: "2-digit",
-      month: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-    $("#forecast-axis").append(label);
-  }
 }
 $("#forecast-expand").addEventListener("click", () => {
   forecastExpanded = !forecastExpanded;

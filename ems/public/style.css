@@ -1828,3 +1828,47 @@ td,
     margin: 10px 0 4px;
   }
 }
+
+:root {
+  --charge: #f27eb7;
+}
+:root[data-theme="light"] {
+  --charge: #bc2472;
+}
+.schedule-panel {
+  padding: 24px;
+  margin-top: 20px;
+}
+.schedule-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.schedule-scroll svg {
+  display: block;
+  width: 100%;
+  min-width: 760px;
+  height: auto;
+}
+.schedule-hit {
+  cursor: pointer;
+}
+.schedule-hit:hover,
+.schedule-hit:focus-visible {
+  fill: var(--accent-soft);
+  outline: none;
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+.schedule-detail {
+  min-height: 2.8em;
+  line-height: 1.6;
+}
+@media (max-width: 760px) {
+  .schedule-panel {
+    padding: 20px 14px;
+    margin-top: 14px;
+  }
+  .schedule-panel .section-title {
+    flex-wrap: wrap;
+  }
+}

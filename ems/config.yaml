@@ -1,5 +1,5 @@
 name: EMS Dashboard
-version: "0.2.0"
+version: "0.2.1"
 slug: ems_dashboard
 description: Een zelfstandig Liquid Glass energiedashboard
 arch:

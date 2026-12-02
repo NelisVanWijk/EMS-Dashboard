@@ -407,6 +407,34 @@
               </div>
             </article>
           </div>
+          <article class="panel schedule-panel">
+            <div class="section-title">
+              <div>
+                <h2>Laadplanning &amp; stroomprijzen</h2>
+                <p class="muted">EMHASS-prognose per kwartier</p>
+              </div>
+              <span class="eyebrow">KOMENDE 34 UUR</span>
+            </div>
+            <p id="overview-schedule-status" class="fine-print"></p>
+            <div class="schedule-scroll">
+              <svg
+                id="overview-schedule"
+                viewBox="0 0 1000 340"
+                role="img"
+                aria-label="Stroomprijs, Leaf laden, Marstek laden en ontladen"
+              />
+            </div>
+            <p class="schedule-detail fine-print" aria-live="polite">
+              Tik op een kwartier voor de prijs en het geplande vermogen. Veeg
+              horizontaal voor de hele planning.
+            </p>
+            <p class="fine-print">
+              Roze: Marstek laden · groen: ontladen · blauw: Leaf laden · geel:
+              stroomprijs. Gekleurde blokken zijn geplande momenten; ontbrekende
+              waarden zijn aangegeven met puntjes. De EMS-regeling bepaalt de
+              daadwerkelijke aansturing.
+            </p>
+          </article>
           <div class="finance-summary">
             <article class="panel metric">
               <span class="metric-label">Stroomkosten vandaag</span>
@@ -786,14 +814,18 @@
               aansturing.
             </p>
             <p id="forecast-status" class="fine-print"></p>
-            <div class="forecast-chart">
+            <div class="schedule-scroll">
               <svg
                 id="forecast-chart"
-                viewBox="0 0 1000 180"
+                viewBox="0 0 1000 340"
                 role="img"
-                aria-label="Verwacht stroomtarief per kwartier"
+                aria-label="Kwartierprijzen met geplande laadmomenten van Leaf en Marstek en ontlaadmomenten van Marstek"
               />
             </div>
+            <p class="schedule-detail fine-print" aria-live="polite">
+              Tik op een kwartier voor de prijs en het geplande vermogen. Veeg
+              horizontaal voor de hele planning.
+            </p>
             <div id="forecast-axis" class="chart-axis"></div>
             <p class="fine-print">
               Stroomprijs in EUR/kWh · batterij: positief = ontladen, negatief =
@@ -894,7 +926,7 @@
         </section>
         <footer>
           stroom. <span>Jouw energie. Jouw overzicht.</span
-          ><span>EMS Dashboard · 0.2.0</span>
+          ><span>EMS Dashboard · 0.2.1</span>
         </footer>
       </main>
     </div>
